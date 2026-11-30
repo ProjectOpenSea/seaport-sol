@@ -6,7 +6,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance
+  id-token: write # npm trusted publishing (OIDC)
 
 jobs:
   build:
@@ -17,6 +17,7 @@ jobs:
         with:
           persist-credentials: false
 
+      # Trusted publishing needs npm >= 11.5.1. Node 26 (.nvmrc) bundles npm 11.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -24,6 +25,6 @@ jobs:
 
       - run: yarn install --frozen-lockfile
 
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Trusted publishing authenticates with the job's OIDC token and adds
+      # provenance on its own, so no NPM_TOKEN or --provenance flag.
+      - run: npm publish --access public
